@@ -1,0 +1,41 @@
+<!-- docs/_sidebar.md -->
+
+* **🇻🇳 Tài liệu Tiếng Việt**
+  * [Giới thiệu chung](/vi/README.md)
+  * [Hướng dẫn Triển khai Production](/vi/PRODUCTION_SETUP.md)
+  * [Kiến trúc hệ thống & Redis-First](/vi/site/architecture.md)
+  * [UID đề bài, URL và quyền dự thi](/vi/site/problem-identity.md)
+  * [Problem identity, URLs and contest access](/site/problem-identity.md)
+  * [Triển khai Podman (:7729) & Cô lập Test](/vi/site/deployment.md)
+  * [Tự khởi động Systemd & Sau Reboot](/vi/operations/auto-startup.md)
+  * [Đường hầm Cloudflared (Web UI)](/vi/site/cloudflared.md)
+  * [REST API v2, RBAC & Socket.IO](/vi/site/api.md)
+  * [Cấu hình máy chấm & MLE](/vi/judge/judge_configuration.md)
+  * [Ngôn ngữ & Cờ biên dịch](/vi/judge/supported_languages.md)
+  * [Định dạng gói bài tập](/vi/problem_format/problem_format.md)
+  * **Bảo mật & Vận hành**
+    * [Mô hình đe dọa & Kiến trúc](/vi/security/THREAT_MODEL_AND_ARCHITECTURE.md)
+    * [Giới hạn tốc độ & Chống lạm dụng](/vi/security/RATE_LIMITING_AND_ABUSE_PREVENTION.md)
+    * [Gia cố Podman & Máy chủ](/vi/security/PODMAN_AND_HOST_HARDENING.md)
+    * [Quy trình ứng phó sự cố](/vi/security/INCIDENT_RESPONSE_RUNBOOK.md)
+  * [Đóng góp & Ghi nhận](/vi/about/CREDITS.md)
+  * [Giấy phép sử dụng](/vi/about/LICENSE.md)
+
+* **🇬🇧 English Documentation**
+  * [Introduction](/README.md)
+  * [Production Setup Guide](/PRODUCTION_SETUP.md)
+  * [System Architecture & Redis-First](/site/architecture.md)
+  * [Podman Orchestration (:7729) & Test Isolation](/site/deployment.md)
+  * [Auto-Startup & Reboot Recovery](/operations/auto-startup.md)
+  * [Cloudflared Tunnel (Web UI)](/site/cloudflared.md)
+  * [REST API v2, RBAC & Socket.IO](/site/api.md)
+  * [Judge Architecture & MLE](/judge/judge_configuration.md)
+  * [Supported Languages & Flags](/judge/supported_languages.md)
+  * [Problem Package Format](/problem_format/problem_format.md)
+  * **Security & Hardening**
+    * [Threat Model & Architecture](/security/THREAT_MODEL_AND_ARCHITECTURE.md)
+    * [Rate Limiting & Abuse Prevention](/security/RATE_LIMITING_AND_ABUSE_PREVENTION.md)
+    * [Podman & Host Hardening](/security/PODMAN_AND_HOST_HARDENING.md)
+    * [Incident Response Runbook](/security/INCIDENT_RESPONSE_RUNBOOK.md)
+  * [Credits & Lineage](/about/CREDITS.md)
+  * [License](/about/LICENSE.md)

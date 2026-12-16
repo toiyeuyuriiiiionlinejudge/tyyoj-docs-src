@@ -1,0 +1,19 @@
+name: Docs CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate Local Vendor Assets & Index
+        run: |
+          test -f docs/index.html
+          test -f docs/vendor/docsify.min.js
+          test -f docs/vendor/vue.css
+          echo "Documentation assets validated successfully."
