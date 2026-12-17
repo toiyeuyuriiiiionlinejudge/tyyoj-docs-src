@@ -30,9 +30,9 @@ test_cases:
 
 ---
 
-## Markdown, KaTeX & Custom Statement Directives
+## Markdown, KaTeX, MathJax & Custom Statement Directives
 
-Problem statements, editorials, blog posts, and user bios are rendered via sanitized GFM Markdown paired with offline KaTeX (`throwOnError: false`, custom `\t` -> `\texttt{#1}` macro). Underscores inside `$...$`, `$$...$$`, `\(...\)`, and `\[...\]` are protected prior to Markdown parsing so expressions such as `$a_1, a_2, \dots, a_n$` never collapse into emphasis tags.
+Problem statements, editorials, blog posts, comments, chat, and user bios are rendered via sanitized GFM Markdown paired with selectable offline **KaTeX**, lazy-loaded **MathJax SVG** (supporting `ams`, `boldsymbol`, `cancel`, `color`, `configmacros`, `mathtools`, `newcommand`, `physics`, `mhchem` with isolated macros), or Redis-cached server SVG via `tyyoj-media`. Custom `\t` -> `\texttt{#1}` macros work everywhere, and underscores inside `$...$`, `$$...$$`, `\(...\)`, and `\[...\]` are protected prior to Markdown parsing so expressions such as `$a_1, a_2, \dots, a_n$` never collapse into emphasis tags.
 
 ### Supported Competitive Programming Directives
 
@@ -65,7 +65,7 @@ Subsegment $[1, 3]$ has equal odd and even sums.
 
 ## Olympiad / LaTeX-Style A4 Vector PDF Export
 
-TYYOJ includes an offline, LaTeX-inspired **A4 Vector PDF Export** engine built with self-hosted `Noto Serif`, `JetBrains Mono`, and `KaTeX` (zero external CDNs, zero inline `<script>` tags):
+TYYOJ includes an offline, LaTeX-inspired **A4 Vector PDF Export** engine built with self-hosted `Noto Serif`, `JetBrains Mono`, `KaTeX`, and optional inline **MathJax SVG** rendering for extended LaTeX packages (`Auto` / `KaTeX` / `MathJax` selector beside the export button, zero external CDNs, zero inline `<script>` tags):
 
 - **Individual Problem Export (`Export PDF` on `/problem/{code}` and `/contest/{key}/problem/{code}`)**:
   - Renders a clean problem sheet with no contest running header, centered title, time/memory limits, resolved `Input`/`Output` filenames (or `stdin`/`stdout`), author Markdown sections rendered dynamically in exact written order (never forcing unused boilerplate headings), two-column Olympiad sample tables, and `Page x / y` footer pagination.

@@ -30,9 +30,9 @@ test_cases:
 
 ---
 
-## Markdown, KaTeX & Các Khối Cú Pháp Đề Bài Mở Rộng
+## Markdown, KaTeX, MathJax & Các Khối Cú Pháp Đề Bài Mở Rộng
 
-Đề bài, lời giải, bài viết và tiểu sử cá nhân được hiển thị bằng GFM Markdown đã làm sạch kết hợp KaTeX nội bộ (hỗ trợ macro `\t{...}`). Các biểu thức trong `$...$`, `$$...$$`, `\(...\)` và `\[...\]` được bảo vệ trước bước phân tích Markdown để dấu gạch dưới như `$a_1, a_2, \dots, a_n$` không bị chuyển nhầm thành chữ nghiêng.
+Đề bài, lời giải, bài viết, bình luận, chat và tiểu sử cá nhân được hiển thị bằng GFM Markdown đã làm sạch kết hợp bộ máy chọn linh hoạt giữa **KaTeX** nội bộ, **MathJax SVG** nạp lười (hỗ trợ gói mở rộng `ams`, `boldsymbol`, `cancel`, `color`, `configmacros`, `mathtools`, `newcommand`, `physics`, `mhchem` và cô lập macro), hoặc ảnh SVG từ máy chủ `tyyoj-media` có đệm Redis. Macro `\t{...}` hoạt động đồng nhất, và biểu thức trong `$...$`, `$$...$$`, `\(...\)`, `\[...\]` được bảo vệ trước bước phân tích Markdown để dấu gạch dưới như `$a_1, a_2, \dots, a_n$` không bị chuyển nhầm thành chữ nghiêng.
 
 ### Các Cú Pháp Mở Rộng Hỗ Trợ
 
@@ -65,7 +65,7 @@ YES
 
 ## Xuất Đề Thi PDF Chuẩn A4 Kiểu Olympiad / LaTeX
 
-TYYOJ tích hợp bộ xuất **PDF vector khổ A4 kiểu Olympiad / LaTeX** chạy hoàn toàn nội bộ bằng phông chữ đóng gói sẵn `Noto Serif`, `JetBrains Mono` và `KaTeX` (không CDN ngoài, không `<script>` nội tuyến):
+TYYOJ tích hợp bộ xuất **PDF vector khổ A4 kiểu Olympiad / LaTeX** chạy hoàn toàn nội bộ bằng phông chữ đóng gói sẵn `Noto Serif`, `JetBrains Mono`, `KaTeX` và tùy chọn **MathJax SVG** cho các công thức LaTeX mở rộng (`Tự động` / `KaTeX` / `MathJax` ngay cạnh nút Xuất PDF — không CDN ngoài, không `<script>` nội tuyến):
 
 - **Xuất Bài Tập Đơn Lẻ (`Xuất PDF` tại `/problem/{code}` và `/contest/{key}/problem/{code}`)**:
   - Trình bày trang đề gọn sạch không có tiêu đề đầu trang kỳ thi, gồm tên bài căn giữa, giới hạn thời gian/bộ nhớ, tệp vào/ra (`*.INP` / `*.OUT` hoặc `stdin` / `stdout`), toàn bộ các mục đề bài giữ nguyên cấu trúc động theo đúng thứ tự người ra đề viết, bảng ví dụ 2 cột và đánh số `Trang x / y` ở chân trang.

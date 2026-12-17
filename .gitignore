@@ -19,5 +19,5 @@ Thumbs.db
 # Static build / Node tooling
 node_modules/
 dist/
-site/
+/site/
 npm-debug.log*
