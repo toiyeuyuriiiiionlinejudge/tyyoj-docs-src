@@ -4,11 +4,12 @@ TYYOJ provides 6 standard competitive programming languages out of the box:
 
 ---
 
-## 1. C++14 (`CPP14`)
+## 1. C++14 (`CPP14`) & C++ Themis (C++14) (`cpp_themis`)
 - **Compiler**: `g++` (GCC)
 - **Source Extension**: `.cpp`
-- **Configured Flags**: `-std=c++14 -pipe -O2 -s -static -lm -x c++ -Wl,--stack,66060288`
-- **Linux ELF Note**: GNU `ld` on Linux does not support `-Wl,--stack`. TYYOJ strips `-Wl,--stack,66060288` during compiler invocation on Linux and applies `RLIMIT_STACK = 66060288` (63 MiB) inside the sandbox.
+- **Standard C++14 Flags**: `-std=c++14 -pipe -O2 -s -static -x c++ <source> -o <binary> -lm`
+- **C++ Themis (C++14) (`cpp_themis`) Flags**: `-std=c++14 -pipe -O2 -s -static -DTHEMIS -Wl,-z,stack-size=66060288 -x c++ <source> -o <binary> -lm`
+- **Linux Sandbox Note**: `-Wl,-z,stack-size=66060288` reserves a 63 MiB stack in the ELF header, `-x c++` enforces C++ parsing right before `<source>`, `-lm` trails object inputs for static `libm.a` math linkage, and `RLIMIT_STACK = 66060288` (63 MiB, clamped to tight memory bounds) is applied inside the sandbox.
 
 ## 2. C11 (`C11`)
 - **Compiler**: `gcc` (GCC)

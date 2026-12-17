@@ -4,11 +4,12 @@ TYYOJ hỗ trợ sẵn 6 ngôn ngữ thi đấu lập trình chuẩn quốc tế
 
 ---
 
-## 1. C++14 (`CPP14`)
+## 1. C++14 (`CPP14`) & C++ Themis (C++14) (`cpp_themis`)
 - **Trình biên dịch**: `g++` (GCC)
 - **Đuôi tệp nguồn**: `.cpp`
-- **Cờ biên dịch**: `-std=c++14 -pipe -O2 -s -static -lm -x c++ -Wl,--stack,66060288`
-- **Lưu ý Linux ELF**: Trình liên kết GNU `ld` trên Linux không hỗ trợ tham số `-Wl,--stack`. TYYOJ tự động lược bỏ `-Wl,--stack,66060288` khi gọi lệnh và áp dụng `RLIMIT_STACK = 66060288` (63 MiB) trực tiếp bên trong sandbox.
+- **Cờ C++14 tiêu chuẩn**: `-std=c++14 -pipe -O2 -s -static -x c++ <source> -o <binary> -lm`
+- **Cờ C++ Themis (C++14) (`cpp_themis`)**: `-std=c++14 -pipe -O2 -s -static -DTHEMIS -Wl,-z,stack-size=66060288 -x c++ <source> -o <binary> -lm`
+- **Lưu ý Linux Sandbox**: `-Wl,-z,stack-size=66060288` dự trữ ngăn xếp 63 MiB trong ELF header, `-x c++` đi ngay trước tệp nguồn, `-lm` đặt ở cuối để liên kết tĩnh `libm.a`, và sandbox áp dụng `RLIMIT_STACK = 66060288` (63 MiB, giới hạn an toàn theo bộ nhớ bài).
 
 ## 2. C11 (`C11`)
 - **Trình biên dịch**: `gcc` (GCC)
