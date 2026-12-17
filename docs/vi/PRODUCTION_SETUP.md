@@ -311,14 +311,13 @@ Script `./deploy_prod_port7729.sh` thực hiện tuần tự các bước:
 1. Kiểm tra `TYYOJ_ENV=production` và xác thực toàn bộ secrets (từ chối nếu còn placeholder `REPLACE_WITH` hoặc `CHANGE_ME`; `INITIAL_OWNER_*` chỉ bắt buộc khi database chưa từng bootstrap `owner`).
 2. Build `dist/` cho frontend và các image Podman, tạo mạng `tyyoj-net-prod` / `tyyoj-ide-net` cùng các named volume (`tyyoj_pg_data`, `tyyoj_redis_data`, `tyyoj_problems_data`, `tyyoj_media_data`, `tyyoj_avatars_data`, `tyyoj_cloudflared_data`).
 3. Khởi động PostgreSQL (`17-alpine`) và Redis (`7.4-alpine`), chờ PostgreSQL sẵn sàng qua `pg_isready`.
-4. Áp dụng các bản di trú SQLx nhúng sẵn (`001_initial_schema.sql`, qua `sqlx::migrate!("./migrations")`) với `--migrate-only`.
-5. Chạy `--seed-only`: tạo tài khoản chủ hệ thống ban đầu đúng một lần (`INITIAL_OWNER_*` + `misc_config('initial_owner_bootstrapped') = 'true'`), danh sách ngôn ngữ mặc định và các mục điều hướng nền — **tuyệt đối không tạo user mẫu, bài tập mẫu hay kỳ thi mẫu**.
-6. Khởi chạy toàn bộ stack `podman-compose.prod.yml` (bao gồm container sao lưu tối thiểu quyền `tyyoj-backup-prod`) trên cổng `7729`.
+4. Áp dụng các bản di trú SQLx nhúng sẵn (`001_initial_schema.sql` .. `004_managed_judges_and_ide_runners.sql`, qua `sqlx::migrate!("./migrations")`) với `--migrate-only`.
+5. Chạy `--seed-only`: tạo tài khoản chủ hệ thống ban đầu đúng một lần (`INITIAL_OWNER_*` + `misc_config('initial_owner_bootstrapped') = 'true'`), danh sách ngôn ngữ mặc định và các mục điều hướng nền — **tuyệt đối không tạo user mẫu, bài tập mẫu, kỳ thi mẫu hay máy chấm/IDE runner mặc định**.
+6. Khởi chạy 8 container lõi trong `podman-compose.prod.yml` (bao gồm `tyyoj-backup-prod`) trên cổng `7729`, đồng thời bảo toàn và tự động nâng cấp các container Máy chấm / IDE Runner đã khởi tạo từ Web UI.
 
 ### Kiểm tra stack
 
-Chờ đủ 10 container đang chạy (bao gồm `tyyoj-backup-prod`). Hai API health phải trả `true` qua jq. Kết quả SQL ở phiên bản này là `1|1|t`, Redis trả `PONG`, ba dịch vụ nội bộ và mạng IDE trả `true`, giới hạn PID là `128`. Lệnh `cmp` thành công khi nội dung trả về trùng khớp từng byte. Kiểm tra cả nhật ký triển khai vì Compose có thể báo lỗi dù script trả 0.
-Với bản cài mới, kiểm tra thêm 1 owner, khóa bootstrap `true`, socket trả `OK`, UID `10001`, quota CPU `200000 100000`, RAM `1073741824` byte và mount máy chấm `/var/problems false` (chỉ đọc).
+Chờ đủ 8 container lõi đang chạy (cộng thêm các container Máy chấm / IDE Runner do quản trị viên tạo từ **Quản trị → Máy chấm & Ngôn ngữ**). Hai API health trả về `true` qua `jq` (trên bản cài mới chưa cấu hình worker, `online_judges` = `0` và `ide_runner` = `"none"` vẫn đạt `status: "ok"`).
 
 ```bash
 set -euo pipefail
@@ -327,17 +326,15 @@ podman ps --filter "name=tyyoj-" --format "table {{.Names}}\t{{.Status}}\t{{.Por
 for route in /api/health /api/v2/health; do
   curl -fsS "http://127.0.0.1:7729$route" | jq -e '
     .environment == "production" and .status == "ok" and
-    .database == "up" and .redis == "up" and .ide_runner == "up" and
-    (.online_judges | type == "number" and . >= 1)'
+    .database == "up" and .redis == "up"'
 done
 podman exec tyyoj-postgres-prod psql -U tyyoj -d tyyoj -Atc \
   'SELECT count(*), max(version), bool_and(success) FROM _sqlx_migrations'
 podman exec tyyoj-redis-prod redis-cli ping
-for service in tyyoj-realtime:3000 tyyoj-media:8081 tyyoj-ide-runner:8090; do
+for service in tyyoj-realtime:3000 tyyoj-media:8081; do
   podman exec tyyoj-backend-prod curl -fsS "http://$service/health" | jq -e '.status == "ok"'
 done
 podman network inspect tyyoj-ide-net --format '{{.Internal}}'
-podman exec tyyoj-ide-runner-prod cat /sys/fs/cgroup/pids.max
 curl -fsS http://127.0.0.1:7729/docs/ | cmp - ../tyyoj-docs/docs/index.html
 curl -fsS http://127.0.0.1:7729/ | cmp - ../tyyoj-frontend/dist/index.html
 for asset in ../tyyoj-frontend/dist/assets/index-*.js; do
@@ -348,8 +345,6 @@ podman exec tyyoj-postgres-prod psql -U tyyoj -d tyyoj -Atc \
 podman exec tyyoj-backend-prod curl -fsS --unix-socket /run/podman/podman.sock http://localhost/_ping
 echo
 podman exec tyyoj-backend-prod curl -fsS http://tyyoj-docs/docs/ | cmp - ../tyyoj-docs/docs/index.html
-podman exec tyyoj-ide-runner-prod sh -c 'id -u; cat /sys/fs/cgroup/cpu.max /sys/fs/cgroup/memory.max'
-podman inspect tyyoj-judge-prod --format '{{range .Mounts}}{{.Destination}} {{.RW}}{{end}}'
 ```
 
 ### Xác minh chức năng trên bản cài mới dùng riêng

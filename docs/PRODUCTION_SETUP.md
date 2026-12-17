@@ -311,14 +311,13 @@ chmod +x deploy_prod_port7729.sh backup_prod.sh restore_prod.sh
 1. Verifies `TYYOJ_ENV=production` and validates required secrets (aborts on any `REPLACE_WITH` or `CHANGE_ME` placeholder; `INITIAL_OWNER_*` are required only while the database is unbootstrapped).
 2. Builds frontend `dist/` and all production Podman images, creates `tyyoj-net-prod` / `tyyoj-ide-net` and persistent volumes (`tyyoj_pg_data`, `tyyoj_redis_data`, `tyyoj_problems_data`, `tyyoj_media_data`, `tyyoj_avatars_data`, `tyyoj_cloudflared_data`).
 3. Starts PostgreSQL (`17-alpine`) and Redis (`7.4-alpine`) and polls PostgreSQL with `pg_isready`.
-4. Applies embedded SQLx schema migrations (`001_initial_schema.sql`, embedded via `sqlx::migrate!("./migrations")`) with `--migrate-only`.
-5. Runs `--seed-only`: seeds the initial `owner` account strictly once (`INITIAL_OWNER_*` + `misc_config('initial_owner_bootstrapped') = 'true'`), supported programming languages, and idempotent baseline navbar items — **zero demo users, demo problems, or demo contests**.
-6. Boots the full `podman-compose.prod.yml` stack (including the least-privilege `tyyoj-backup-prod` container) on Port `7729`.
+4. Applies embedded SQLx schema migrations (`001_initial_schema.sql` .. `004_managed_judges_and_ide_runners.sql`, embedded via `sqlx::migrate!("./migrations")`) with `--migrate-only`.
+5. Runs `--seed-only`: seeds the initial `owner` account strictly once (`INITIAL_OWNER_*` + `misc_config('initial_owner_bootstrapped') = 'true'`), supported programming languages, and idempotent baseline navbar items — **zero demo users, demo problems, demo contests, default judges, or default IDE runners**.
+6. Boots the core `podman-compose.prod.yml` stack (8 core services including `tyyoj-backup-prod`) on Port `7729` while preserving and reconciling any dynamically managed Judge / IDE Runner containers across upgrades.
 
 ### Verify the Stack
 
-Wait for ten running containers (including `tyyoj-backup-prod`). Both health checks should print `true` through jq. Expect `1|1|t` from `_sqlx_migrations`, `PONG` from Redis, `true` from the three internal services and the IDE network, then a PID limit of `128`. Each `cmp` succeeds silently on byte-identical content. Review deployment logs as Compose can report errors even when the script exits 0.
-On a fresh install, also check for one owner, bootstrap lock `true`, socket response `OK`, UID `10001`, CPU quota `200000 100000`, RAM `1073741824` bytes and judge mount `/var/problems false` (read-only).
+Wait for the 8 core containers (plus any Judge / IDE Runner containers provisioned from **Admin -> Judges & IDE Runners**). Both health checks should print `true` through `jq` (`online_judges` and `online_ide_runners` start at `0` / `ide_runner: "none"` on a clean install until an owner creates workers in the Admin UI). Review deployment logs if any managed worker is slow to connect.
 
 ```bash
 set -euo pipefail
@@ -327,17 +326,15 @@ podman ps --filter "name=tyyoj-" --format "table {{.Names}}\t{{.Status}}\t{{.Por
 for route in /api/health /api/v2/health; do
   curl -fsS "http://127.0.0.1:7729$route" | jq -e '
     .environment == "production" and .status == "ok" and
-    .database == "up" and .redis == "up" and .ide_runner == "up" and
-    (.online_judges | type == "number" and . >= 1)'
+    .database == "up" and .redis == "up"'
 done
 podman exec tyyoj-postgres-prod psql -U tyyoj -d tyyoj -Atc \
   'SELECT count(*), max(version), bool_and(success) FROM _sqlx_migrations'
 podman exec tyyoj-redis-prod redis-cli ping
-for service in tyyoj-realtime:3000 tyyoj-media:8081 tyyoj-ide-runner:8090; do
+for service in tyyoj-realtime:3000 tyyoj-media:8081; do
   podman exec tyyoj-backend-prod curl -fsS "http://$service/health" | jq -e '.status == "ok"'
 done
 podman network inspect tyyoj-ide-net --format '{{.Internal}}'
-podman exec tyyoj-ide-runner-prod cat /sys/fs/cgroup/pids.max
 curl -fsS http://127.0.0.1:7729/docs/ | cmp - ../tyyoj-docs/docs/index.html
 curl -fsS http://127.0.0.1:7729/ | cmp - ../tyyoj-frontend/dist/index.html
 for asset in ../tyyoj-frontend/dist/assets/index-*.js; do
@@ -348,8 +345,6 @@ podman exec tyyoj-postgres-prod psql -U tyyoj -d tyyoj -Atc \
 podman exec tyyoj-backend-prod curl -fsS --unix-socket /run/podman/podman.sock http://localhost/_ping
 echo
 podman exec tyyoj-backend-prod curl -fsS http://tyyoj-docs/docs/ | cmp - ../tyyoj-docs/docs/index.html
-podman exec tyyoj-ide-runner-prod sh -c 'id -u; cat /sys/fs/cgroup/cpu.max /sys/fs/cgroup/memory.max'
-podman inspect tyyoj-judge-prod --format '{{range .Mounts}}{{.Destination}} {{.RW}}{{end}}'
 ```
 
 ### Functional verification on a dedicated fresh installation
