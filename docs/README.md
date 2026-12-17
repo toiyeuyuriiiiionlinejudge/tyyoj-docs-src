@@ -4,6 +4,12 @@ Welcome to the **Build-From-Source** technical documentation (`tyyoj-docs-src`) 
 
 > **[!TIP]** **Prefer prebuilt Rust images from GitHub Actions?** Follow the [**Prebuilt Product Docs (`tyyoj-docs`)**](https://github.com/toiyeuyuriiiiionlinejudge/tyyoj-docs) and [**Product Repo (`tyyoj`)**](https://github.com/toiyeuyuriiiiionlinejudge/tyyoj) — zero Cargo/Rust installation needed on the target host.
 
+### One-Line Build-From-Source Installer (`curl`)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/toiyeuyuriiiiionlinejudge/tyyoj-installer/main/install.sh | bash -s -- --mode source
+```
+
 TYYOJ is a production-grade, distributed, high-performance competitive programming platform and online judge designed for informatics olympiads, university contests, and high-load algorithmic training.
 
 ---
@@ -22,6 +28,7 @@ TYYOJ is a production-grade, distributed, high-performance competitive programmi
 ## Quick Navigation
 
 - [Production Setup Guide](PRODUCTION_SETUP.md)
+- [`.env.production` Reference, Branding & SEO](site/env-branding-seo.md)
 - [Full-System Auto-Startup & Reboot Recovery](operations/auto-startup.md)
 - [Podman Orchestration (:7729) & Test Isolation](site/deployment.md)
 - [Cloudflared Tunnel (Web UI)](site/cloudflared.md)

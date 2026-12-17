@@ -3,6 +3,7 @@
 * **🇻🇳 Tài liệu Tiếng Việt**
   * [Giới thiệu chung](/vi/README.md)
   * [Hướng dẫn Triển khai Production](/vi/PRODUCTION_SETUP.md)
+  * [Tham chiếu .env, Thương hiệu & SEO](/vi/site/env-branding-seo.md)
   * [Kiến trúc hệ thống & Redis-First](/vi/site/architecture.md)
   * [UID đề bài, URL và quyền dự thi](/vi/site/problem-identity.md)
   * [Problem identity, URLs and contest access](/site/problem-identity.md)
@@ -24,6 +25,7 @@
 * **🇬🇧 English Documentation**
   * [Introduction](/README.md)
   * [Production Setup Guide](/PRODUCTION_SETUP.md)
+  * [.env Reference, Branding & SEO](/site/env-branding-seo.md)
   * [System Architecture & Redis-First](/site/architecture.md)
   * [Podman Orchestration (:7729) & Test Isolation](/site/deployment.md)
   * [Auto-Startup & Reboot Recovery](/operations/auto-startup.md)

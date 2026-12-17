@@ -4,6 +4,12 @@ Chào mừng bạn đến với tài liệu **Biên Dịch Từ Mã Nguồn** (`
 
 > **[!TIP]** **Muốn cài nhanh bằng Rust build sẵn trên GitHub Actions?** Xem [**Tài Liệu Product (`tyyoj-docs`)**](https://github.com/toiyeuyuriiiiionlinejudge/tyyoj-docs) và [**Kho Product (`tyyoj`)**](https://github.com/toiyeuyuriiiiionlinejudge/tyyoj) — máy chủ không cần cài Rust/Cargo.
 
+### Cài Đặt & Biên Dịch Từ Mã Nguồn Bằng 1 Lệnh (`curl`)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/toiyeuyuriiiiionlinejudge/tyyoj-installer/main/install.sh | bash -s -- --mode source
+```
+
 TYYOJ là nền tảng chấm thi và luyện tập lập trình thi đấu phân tán, hiệu năng cao, chuẩn quốc tế được xây dựng phục vụ các kỳ thi học sinh giỏi, kỳ thi đại học và cộng đồng thuật toán tại Việt Nam.
 
 ---
@@ -22,6 +28,7 @@ TYYOJ là nền tảng chấm thi và luyện tập lập trình thi đấu phâ
 ## Điều Hướng Nhanh
 
 - [Hướng Dẫn Triển Khai Production](PRODUCTION_SETUP.md)
+- [Tham Chiếu `.env.production`, Thương Hiệu & SEO](site/env-branding-seo.md)
 - [Tự Khởi Động Toàn Hệ Thống & Phục Hồi Sau Reboot](operations/auto-startup.md)
 - [Điều Phối Podman (:7729) & Cô Lập Kiểm Thử](site/deployment.md)
 - [Đường Hầm Cloudflared (Web UI)](site/cloudflared.md)

@@ -2,6 +2,14 @@
 
 > **[!NOTE]** Đây là tài liệu **Biên dịch từ mã nguồn** (`tyyoj-src` + Rust/Cargo + Node.js). Nếu muốn cài nhanh từ **GitHub Actions Rust build sẵn + local npm**, hãy dùng [**`tyyoj-docs`**](https://github.com/toiyeuyuriiiiionlinejudge/tyyoj-docs) và [**`tyyoj`**](https://github.com/toiyeuyuriiiiionlinejudge/tyyoj).
 
+### Cách Nhanh Nhất — Trình Cài Đặt 1 Dòng (`curl`)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/toiyeuyuriiiiionlinejudge/tyyoj-installer/main/install.sh | bash -s -- --mode source
+```
+
+Xem chi tiết toàn bộ biến cấu hình, đổi logo/favicon/OpenGraph, `TYYOJ_ENV_LOCK_BRANDING`, SSR meta SEO, `/robots.txt` và `/sitemap.xml` tại [Tham chiếu `.env.production`, Thương hiệu & SEO](site/env-branding-seo.md).
+
 > Tài liệu này hướng dẫn triển khai TYYOJ trên máy chủ Linux thực tế bằng **Podman không cần quyền root (rootless)** trên cổng `7729`.
 > Để phát triển cục bộ và chạy kiểm thử cô lập, xem [Triển khai Podman (:7729) & Cô lập Test](site/deployment.md).
 
@@ -603,19 +611,9 @@ Lệnh khôi phục sau đây chờ mười giây, dùng `pg_restore --exit-on-e
 "$TYYOJ_ROOT/tyyoj-infra/scripts/restore_prod.sh" ~/backups/tyyoj/20260101_030000
 ```
 
-### Chuyển đổi Database Cũ
+### Lược Đồ Database Hợp Nhất
 
-Các cơ sở dữ liệu cũ từng khởi tạo bằng chuỗi tệp migration `001`..`018` cần được chuẩn hóa lại (**rebaseline**) **một lần** trước khi chạy phiên bản dùng `001_initial_schema.sql`:
-
-1. Tạo bản sao lưu an toàn trước (`./backup_prod.sh`).
-2. Chạy script chuẩn hóa để đồng bộ bảng `_sqlx_migrations` và dọn dẹp các thành phần cũ đã loại bỏ (`profiles.language_id`, `comments.contest_id`, view `contest_participations`, các chỉ mục dư thừa `idx_organization_members_org_user` & `idx_contest_registrations_contest`, ràng buộc `contests_key_key`, và cột `problems.difficulty` đã thay bằng `problems.difficulty_rating`):
-
-```bash
-cd "$TYYOJ_ROOT/tyyoj-infra/scripts"
-# Bản cài mới chạy trực tiếp 001_initial_schema.sql
-```
-
-3. Tiếp tục nâng cấp chuẩn (`./deploy_prod_port7729.sh`). Cơ sở dữ liệu tạo mới hoàn toàn **không** cần bước này vì sẽ tự động chạy `001_initial_schema.sql`.
+Mọi bản cài đặt mới đều khởi tạo sạch từ duy nhất tệp `001_initial_schema.sql` và tự seed ngôn ngữ chấm bài + tài khoản `owner`. Xem thêm tại [Tham chiếu `.env.production`, Thương hiệu & SEO](site/env-branding-seo.md).
 
 ### Nâng cấp trong thời gian bảo trì (tất cả 9 kho)
 

@@ -2,6 +2,14 @@
 
 > **[!NOTE]** This guide documents **Building Everything From Source** (`tyyoj-src` + Rust/Cargo + Node.js). If you prefer fast installs using **GitHub Actions prebuilt Rust OCI images + local npm**, use [**`tyyoj-docs`**](https://github.com/toiyeuyuriiiiionlinejudge/tyyoj-docs) and [**`tyyoj`**](https://github.com/toiyeuyuriiiiionlinejudge/tyyoj).
 
+### Quickest Method — 1-Line Source Installer (`curl`)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/toiyeuyuriiiiionlinejudge/tyyoj-installer/main/install.sh | bash -s -- --mode source
+```
+
+See [`.env.production`, Branding & SEO Guide](site/env-branding-seo.md) for all environment variables, custom logo/favicon/OpenGraph uploads, `TYYOJ_ENV_LOCK_BRANDING`, SSR meta injection, `/robots.txt`, and `/sitemap.xml`.
+
 > This guide covers deploying TYYOJ on a production Linux server using **rootless Podman** on Port `7729`.
 > For local development and isolated CI testing, see [Podman Orchestration & Test Isolation](site/deployment.md).
 
@@ -603,19 +611,9 @@ The following recovery command waits ten seconds, restores into a staging databa
 "$TYYOJ_ROOT/tyyoj-infra/scripts/restore_prod.sh" ~/backups/tyyoj/20260101_030000
 ```
 
-### Legacy Database Note
+### Schema & Consolidated Migration Policy
 
-Existing databases originally initialized with the legacy `001`..`018` incremental SQL files must be rebaselined **once** before starting a release built on `001_initial_schema.sql`:
-
-1. Create a fresh safety backup first (`./backup_prod.sh`).
-2. Run the rebaseline script to align `_sqlx_migrations` and clean up removed legacy artifacts (`profiles.language_id`, `comments.contest_id`, view `contest_participations`, redundant indexes `idx_organization_members_org_user` & `idx_contest_registrations_contest`, redundant inline `contests_key_key` constraint, and `problems.difficulty` replaced by `problems.difficulty_rating`):
-
-```bash
-cd "$TYYOJ_ROOT/tyyoj-infra/scripts"
-# Clean installations start directly on 001_initial_schema.sql
-```
-
-3. Proceed with the maintenance-window upgrade (`./deploy_prod_port7729.sh`). Fresh databases do **not** need this step; they apply `001_initial_schema.sql` automatically.
+Fresh deployments initialize cleanly from a single consolidated migration (`001_initial_schema.sql`), seeding initial languages, chat channels, and owner credentials automatically. See [`.env.production`, Branding & SEO](site/env-branding-seo.md) for custom domain canonicalization and dynamic branding controls.
 
 ### Fast Rebuild Flags & Clean Reset
 
