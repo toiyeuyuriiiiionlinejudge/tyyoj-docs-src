@@ -620,24 +620,32 @@ Fresh deployments initialize cleanly from a single consolidated migration (`001_
 - `./deploy_prod_port7729.sh --fast --skip-migrate`: Reuses `node_modules` when `package-lock.json` is unchanged and skips SQLx `--migrate-only` / `--seed-only` for fast code/UI redeploys.
 - `./scripts/reset_prod_clean.sh --yes-wipe-prod`: Stops and removes all `-prod` containers, the 6 named volumes, prod networks, and `$HOME/.cache/tyyoj/`.
 
-### Upgrade during a maintenance window (all 9 repositories)
+### Upgrade during a maintenance window (Unified Source `update.sh`)
+
+Run `./update.sh` from `tyyoj-src/` (or `./scripts/update_prod.sh` from `tyyoj-infra/scripts/`) after pulling your repositories manually — or pass `--pull-all` to fast-forward every repository automatically:
 
 ```bash
 cd "$TYYOJ_ROOT"
 
-# 1. Pull updates across all 9 repositories (including tyyoj-docs)
+# Option A: manual pull followed by unified update
 for repo in tyyoj-src tyyoj-docs-src tyyoj-shared tyyoj-backend tyyoj-judge \
             tyyoj-realtime tyyoj-frontend tyyoj-media tyyoj-infra; do
   git -C "$repo" pull --ff-only
 done
+./tyyoj-src/update.sh
 
-# 2. Rebuild dist/ + images, apply consolidated SQLx migration, and recreate application containers
-cd tyyoj-infra/scripts
-./deploy_prod_port7729.sh
-
-# 3. Verify health
-curl -fsS http://127.0.0.1:7729/api/v2/health | jq .
+# Option B: pull all clean repos + merge new .env.production keys + backup + rebuild + deploy + prune
+./tyyoj-src/update.sh --pull-all
 ```
+
+What `update.sh` / `update_prod.sh` runs automatically:
+1. Acquires the `O_CLOEXEC` maintenance lock cleanly.
+2. Creates a timestamped `chmod 600` `.env.production.bak.*` snapshot when needed and **non-destructively appends** any new variables from `tyyoj-infra/.env.production.example` (never overwriting existing secrets or values).
+3. Runs an on-demand pre-migration backup via `tyyoj-backup-prod` before applying migrations (skip with `--skip-backup`).
+4. Runs `tyyoj-infra/scripts/deploy_prod_port7729.sh` and waits for `/api/v2/health`.
+5. Prunes dangling Podman images via `podman image prune -f` once healthy (skip with `--no-prune`).
+
+Supported flags: `--pull-all`, `--skip-backup`, `--skip-migrate`, `--fast`, `--no-prune`, `--compact`.
 
 ### Common Troubleshooting
 

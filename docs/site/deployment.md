@@ -50,4 +50,4 @@ Run zero-warning quality gates locally before cutting releases:
 - Rust (`tyyoj-shared`, `tyyoj-backend`, `tyyoj-judge`): `cargo test`, `cargo clippy --all-targets --all-features -- -D warnings`, `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps`
 - Frontend (`tyyoj-frontend`): `npx tsc --noEmit`, `npx eslint . --max-warnings=0`, `npm test`, `npm run build`
 
-Use `./scripts/deploy_prod_port7729.sh` inside `tyyoj-infra` for production builds from source. Read [Production Setup](../PRODUCTION_SETUP.md) before restoring backups.
+Use `./scripts/deploy_prod_port7729.sh` inside `tyyoj-infra` for initial builds from source, or `./tyyoj-src/update.sh` (and `./scripts/update_prod.sh`) for upgrades. Read [Production Setup](../PRODUCTION_SETUP.md) before restoring backups.

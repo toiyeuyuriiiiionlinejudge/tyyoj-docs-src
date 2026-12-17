@@ -615,24 +615,32 @@ Lệnh khôi phục sau đây chờ mười giây, dùng `pg_restore --exit-on-e
 
 Mọi bản cài đặt mới đều khởi tạo sạch từ duy nhất tệp `001_initial_schema.sql` và tự seed ngôn ngữ chấm bài + tài khoản `owner`. Xem thêm tại [Tham chiếu `.env.production`, Thương hiệu & SEO](site/env-branding-seo.md).
 
-### Nâng cấp trong thời gian bảo trì (tất cả 9 kho)
+### Nâng cấp trong thời gian bảo trì (Script hợp nhất `update.sh`)
+
+Chạy `./update.sh` từ `tyyoj-src/` (hoặc `./scripts/update_prod.sh` trong `tyyoj-infra/scripts/`) sau khi đã `git pull` thủ công, hoặc dùng `--pull-all` để cập nhật nhanh toàn bộ kho sạch cùng lúc:
 
 ```bash
 cd "$TYYOJ_ROOT"
 
-# 1. Pull cập nhật cho toàn bộ 9 repository (bao gồm tyyoj-docs)
+# Cách A: tự pull từng kho rồi chạy update hợp nhất
 for repo in tyyoj-src tyyoj-docs-src tyyoj-shared tyyoj-backend tyyoj-judge \
             tyyoj-realtime tyyoj-frontend tyyoj-media tyyoj-infra; do
   git -C "$repo" pull --ff-only
 done
+./tyyoj-src/update.sh
 
-# 2. Build lại dist/ + image, áp dụng bản di trú SQLx hợp nhất và tạo lại container ứng dụng
-cd tyyoj-infra/scripts
-./deploy_prod_port7729.sh
-
-# 3. Kiểm tra health
-curl -fsS http://127.0.0.1:7729/api/v2/health | jq .
+# Cách B: tự pull mọi kho + ghép biến .env.production mới + sao lưu + rebuild + dọn image dư
+./tyyoj-src/update.sh --pull-all
 ```
+
+Quy trình `update.sh` / `update_prod.sh` tự động thực hiện:
+1. Giữ khóa bảo trì `O_CLOEXEC`.
+2. Tạo bản sao lưu `.env.production.bak.*` (`chmod 600`) khi phát hiện biến mới và **chỉ chèn bổ sung** khóa mới từ `tyyoj-infra/.env.production.example` (không ghi đè khóa bí mật hiện có).
+3. Chạy sao lưu an toàn trước khi migrate qua `tyyoj-backup-prod` (bỏ qua bằng `--skip-backup`).
+4. Gọi `tyyoj-infra/scripts/deploy_prod_port7729.sh` và kiểm tra `/api/v2/health`.
+5. Tự động dọn image dư qua `podman image prune -f` sau khi hệ thống `ok` (bỏ qua bằng `--no-prune`).
+
+Các cờ hỗ trợ: `--pull-all`, `--skip-backup`, `--skip-migrate`, `--fast`, `--no-prune`, `--compact`.
 
 ### Xử lý sự cố thường gặp
 

@@ -20,8 +20,8 @@ TYYOJ là nền tảng chấm thi và luyện tập lập trình thi đấu phâ
 - **Backend Rust & Máy chấm tự động an toàn**: Runtime bất đồng bộ hiệu năng cao với Tokio, Axum, SQLx và sandbox cô lập Linux `ptrace`/cgroups.
 - **Cưỡng chế giới hạn bộ nhớ tức thì (`MLE`)**: Đo lường tài nguyên nhân Linux thời gian thực (`wait4` `ru_maxrss` và `/proc/<pid>/status` `VmHWM`/`VmPeak`), lập tức gửi `SIGKILL` khi vượt ngưỡng.
 - **Bộ biên dịch chuẩn thi đấu quốc tế**: Hỗ trợ chuẩn xác C++14, C11, Free Pascal, Python 3 và Java với cờ tối ưu hóa và mở rộng bộ nhớ ngăn xếp (stack).
-- **100% Offline, Không dùng CDN ngoài**: Giao diện React SPA, bộ kết xuất công thức toán học KaTeX và tài liệu được đóng gói nội bộ hoàn toàn.
-- **Hạ tầng ưu tiên Podman (Podman-First)**: Container hóa rootless an toàn, tự khởi động `systemd` & Podman Quadlet khi reboot, cùng sao lưu cơ sở dữ liệu định kỳ.
+- **100% Offline, Không dùng CDN ngoài**: Giao diện React SPA, bộ kết xuất KaTeX & MathJax SVG nạp lười và tài liệu được đóng gói nội bộ hoàn toàn.
+- **Hạ tầng ưu tiên Podman (Podman-First)**: Container hóa rootless an toàn, tự khởi động `systemd`, tùy biến 2 dòng thương hiệu Navbar, nâng cấp gọn qua `./tyyoj-src/update.sh` và sao lưu cơ sở dữ liệu định kỳ.
 
 ---
 

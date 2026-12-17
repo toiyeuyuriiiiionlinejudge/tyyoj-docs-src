@@ -50,4 +50,4 @@ Chạy các cổng kiểm tra không cảnh báo trước khi phát hành:
 - Rust (`tyyoj-shared`, `tyyoj-backend`, `tyyoj-judge`): `cargo test`, `cargo clippy --all-targets --all-features -- -D warnings`, `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps`
 - Frontend (`tyyoj-frontend`): `npx tsc --noEmit`, `npx eslint . --max-warnings=0`, `npm test`, `npm run build`
 
-Dùng `./scripts/deploy_prod_port7729.sh` trong `tyyoj-infra` khi tự biên dịch từ mã nguồn. Đọc kỹ [Hướng dẫn Triển khai Production](../PRODUCTION_SETUP.md) trước khi khôi phục dữ liệu.
+Dùng `./scripts/deploy_prod_port7729.sh` trong `tyyoj-infra` cho lần build từ mã nguồn đầu tiên, hoặc `./tyyoj-src/update.sh` (và `./scripts/update_prod.sh`) khi nâng cấp. Đọc kỹ [Hướng dẫn Triển khai Production](../PRODUCTION_SETUP.md) trước khi khôi phục dữ liệu.

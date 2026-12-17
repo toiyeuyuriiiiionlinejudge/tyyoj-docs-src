@@ -20,8 +20,8 @@ TYYOJ is a production-grade, distributed, high-performance competitive programmi
 - **Rust Backend & Sandboxed Judge**: High-concurrency asynchronous runtime powered by Tokio, Axum, SQLx, and Linux `ptrace`/cgroups sandbox.
 - **Instant Memory Limit Enforcement (`MLE`)**: Real-time kernel accounting (`wait4` `ru_maxrss` and `/proc/<pid>/status` `VmHWM`/`VmPeak`) with instant `SIGKILL` on exceeding limits.
 - **Standard Competitive Programming Compilers**: Strict support for C++14, C11, Free Pascal, Python 3, and Java with exact competitive compiler flags and stack expansion.
-- **Zero External CDNs**: 100% locally bundled frontend, KaTeX math typesetting, and documentation assets.
-- **Podman-First Infrastructure**: Rootless container orchestration, systemd auto-startup & Quadlet integration, and automated database backups.
+- **Zero External CDNs**: 100% locally bundled frontend, KaTeX & lazy-loaded MathJax SVG typesetting, and documentation assets.
+- **Podman-First Infrastructure**: Rootless container orchestration, systemd auto-startup & Quadlet integration, customizable 2-line Navbar branding, one-command `./tyyoj-src/update.sh` upgrades, and automated database backups.
 
 ---
 

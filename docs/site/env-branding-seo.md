@@ -24,7 +24,9 @@ TYYOJ centralizes platform networking, visual branding, search engine optimizati
 |---|---|---|
 | `TYYOJ_ENV_LOCK_BRANDING` | `false` | When `true`, `.env.production` overwrites branding & SEO keys at every boot and locks `/admin` branding controls read-only |
 | `TYYOJ_SITE_NAME` | `Toi Yêu Yuri Online Judge` | Full platform name shown in HTML `<title>`, PDFs, WebAuthn, and UI banners |
-| `TYYOJ_SITE_SHORT_NAME` | `TYYOJ` | Compact brand name in navbar, manifest, and title suffixes |
+| `TYYOJ_SITE_SHORT_NAME` | `TYYOJ` | Compact brand name in manifest and title suffixes |
+| `TYYOJ_NAVBAR_TITLE` | `TYYOJ` | Line 1 brand title in Navbar & Footer (falls back to `TYYOJ_SITE_SHORT_NAME`; preserves exact casing) |
+| `TYYOJ_NAVBAR_SUBTITLE` | `Online Judge` | Line 2 brand subtitle in Navbar & Footer (set `""` or clear in Admin to hide Line 2 and vertically center Line 1) |
 | `TYYOJ_SITE_TAGLINE` | *default tagline* | Hero & title tagline |
 | `TYYOJ_SITE_DESCRIPTION` | *120–160 char default* | Default meta description across public pages & manifest |
 | `TYYOJ_SITE_KEYWORDS` | `online judge,...` | Comma-separated default `<meta name="keywords">` |
@@ -61,7 +63,7 @@ TYYOJ centralizes platform networking, visual branding, search engine optimizati
 
 - **Secrets:** `TYYOJ_PG_PASSWORD`, `TYYOJ_REDIS_PASSWORD`, `TYYOJ_JWT_SECRET`, `TYYOJ_BRIDGE_SECRET`, `TYYOJ_CAMO_KEY`, `TYYOJ_INTERNAL_BROADCAST_SECRET`, `IDE_RUNNER_SECRET`, `TYYOJ_CLOUDFLARED_ENCRYPTION_KEY`.
 - **Initial Owner:** `TYYOJ_OWNER_USERNAME`, `TYYOJ_OWNER_EMAIL`, `TYYOJ_OWNER_PASSWORD`.
-- **Release & Backups:** `TZ` (`Asia/Ho_Chi_Minh`), `TYYOJ_IMAGE_TAG` (`v1.1.1`), `TYYOJ_BACKUP_SCHEDULE_HOUR` (`3`), `TYYOJ_BACKUP_SCHEDULE_MINUTE` (`0`), `TYYOJ_BACKUP_RETENTION_DAYS` (`7`), `TYYOJ_BACKUP_HOST_DIR`, `TYYOJ_ENABLE_AUTOSTART` (`true`).
+- **Release & Backups:** `TZ` (`Asia/Ho_Chi_Minh`), `TYYOJ_IMAGE_TAG` (`v1.1.2`), `TYYOJ_BACKUP_SCHEDULE_HOUR` (`3`), `TYYOJ_BACKUP_SCHEDULE_MINUTE` (`0`), `TYYOJ_BACKUP_RETENTION_DAYS` (`7`), `TYYOJ_BACKUP_HOST_DIR`, `TYYOJ_ENABLE_AUTOSTART` (`true`).
 
 ---
 
@@ -69,7 +71,7 @@ TYYOJ centralizes platform networking, visual branding, search engine optimizati
 
 1. **First-Boot Seeding (`TYYOJ_ENV_LOCK_BRANDING=false`, default):**
    - On first start, `.env.production` populates branding, SEO, and feature keys in PostgreSQL (`misc_config`).
-   - Afterwards, `owner` and `super_admin` administrators can upload custom **Logo**, **Favicon**, and **OpenGraph (`1200x630`)** images directly under `/admin` → **Branding & SEO** (`PUT /api/v2/admin/branding` and `POST /api/v2/admin/branding/upload`).
+   - Afterwards, `owner` and `super_admin` administrators can upload custom **Logo**, **Favicon**, and **OpenGraph (`1200x630`)** images directly under `/admin` → **Branding & SEO** (`PUT /api/v2/admin/branding` and `POST /api/v2/admin/branding/upload`), and customize the **2-line Navbar brand** (`navbar_title` + optional `navbar_subtitle` with live preview; clearing Line 2 hides it and vertically centers Line 1 across Navbar, Footer, and `/docs/`).
    - Uploaded favicons are resized locally into `favicon.ico` (`16x16` + `32x32`), `favicon-32.png`, `apple-touch-icon.png` (`180x180`), `icon-192.png`, and `icon-512.png`, served from persistent storage at `/branding/*` with content-hashed cache busting.
    - Changes persist across redeploys and synchronize live across the React SPA, Olympiad PDF exports, WebAuthn prompts, `/site.webmanifest`, and `/docs/`.
 2. **Infrastructure-Locked Mode (`TYYOJ_ENV_LOCK_BRANDING=true`):**

@@ -24,7 +24,9 @@ TYYOJ tập trung toàn bộ cấu hình tên miền, nhận diện thương hi�
 |---|---|---|
 | `TYYOJ_ENV_LOCK_BRANDING` | `false` | Khi `true`, `.env.production` luôn ghi đè cấu hình thương hiệu/SEO mỗi lần khởi động và khóa tab chỉnh sửa ở `/admin` |
 | `TYYOJ_SITE_NAME` | `Toi Yêu Yuri Online Judge` | Tên đầy đủ hiển thị trên tiêu đề trang, PDF đề thi, WebAuthn và UI |
-| `TYYOJ_SITE_SHORT_NAME` | `TYYOJ` | Tên viết tắt trên thanh điều hướng, manifest và hậu tố tiêu đề |
+| `TYYOJ_SITE_SHORT_NAME` | `TYYOJ` | Tên viết tắt trong manifest và hậu tố tiêu đề |
+| `TYYOJ_NAVBAR_TITLE` | `TYYOJ` | Dòng 1 tên thương hiệu trên thanh điều hướng & chân trang (dùng `TYYOJ_SITE_SHORT_NAME` nếu trống; giữ nguyên chữ hoa/thường) |
+| `TYYOJ_NAVBAR_SUBTITLE` | `Online Judge` | Dòng 2 phụ đề thanh điều hướng & chân trang (đặt `""` hoặc xóa trống trong Admin để ẩn dòng 2 và căn giữa dòng 1) |
 | `TYYOJ_SITE_TAGLINE` | *khẩu hiệu mặc định* | Khẩu hiệu tại trang chủ & thẻ mô tả |
 | `TYYOJ_SITE_DESCRIPTION` | *mô tả chuẩn SEO 120–160 ký tự* | Thẻ meta description mặc định và manifest PWA |
 | `TYYOJ_SITE_KEYWORDS` | `online judge,...` | Từ khóa SEO mặc định |
@@ -55,7 +57,7 @@ TYYOJ tập trung toàn bộ cấu hình tên miền, nhận diện thương hi�
 
 - **Tính năng (`true`/`false`):** `TYYOJ_FEATURE_REGISTRATION`, `TYYOJ_FEATURE_PVP`, `TYYOJ_FEATURE_CHAT`, `TYYOJ_FEATURE_CHECKIN`, `TYYOJ_FEATURE_LIVE_IDE`, `TYYOJ_FEATURE_PUBLIC_MEDIA`, `TYYOJ_FEATURE_DOCS`, `TYYOJ_FEATURE_LEADERBOARD`, `TYYOJ_FEATURE_BLOG`.
 - **Media, Chat, PvP & Điểm Danh:** `TYYOJ_MEDIA_VERIFIED_QUOTA_MB` (`50`), `TYYOJ_MEDIA_MAX_UPLOAD_MB` (`20`), `TYYOJ_CHAT_MAX_MESSAGE_LEN` (`4000`), `TYYOJ_CHAT_RATE_LIMIT_COUNT` (`5`), `TYYOJ_CHAT_RATE_LIMIT_WINDOW_SECS` (`5`), `TYYOJ_PVP_*`, `TYYOJ_CHECKIN_REWARDS_7D` (`10,15,20,25,30,40,60`).
-- **Bảo mật & Sao lưu:** `TYYOJ_PG_PASSWORD`, `TYYOJ_REDIS_PASSWORD`, `TYYOJ_JWT_SECRET`, `TYYOJ_BRIDGE_SECRET`, `TYYOJ_CAMO_KEY`, `TYYOJ_OWNER_*`, `TZ` (`Asia/Ho_Chi_Minh`), `TYYOJ_IMAGE_TAG` (`v1.1.1`), `TYYOJ_BACKUP_SCHEDULE_HOUR` (`3`), `TYYOJ_BACKUP_SCHEDULE_MINUTE` (`0`), `TYYOJ_BACKUP_RETENTION_DAYS` (`7`).
+- **Bảo mật & Sao lưu:** `TYYOJ_PG_PASSWORD`, `TYYOJ_REDIS_PASSWORD`, `TYYOJ_JWT_SECRET`, `TYYOJ_BRIDGE_SECRET`, `TYYOJ_CAMO_KEY`, `TYYOJ_OWNER_*`, `TZ` (`Asia/Ho_Chi_Minh`), `TYYOJ_IMAGE_TAG` (`v1.1.2`), `TYYOJ_BACKUP_SCHEDULE_HOUR` (`3`), `TYYOJ_BACKUP_SCHEDULE_MINUTE` (`0`), `TYYOJ_BACKUP_RETENTION_DAYS` (`7`).
 
 ---
 
@@ -63,7 +65,7 @@ TYYOJ tập trung toàn bộ cấu hình tên miền, nhận diện thương hi�
 
 1. **Chế độ mặc định (`TYYOJ_ENV_LOCK_BRANDING=false`):**
    - Lần khởi động đầu tiên đồng bộ giá trị từ `.env.production` vào bảng `misc_config`.
-   - Sau đó `owner` hoặc `super_admin` có thể truy cập `/admin` → **Thương hiệu & SEO** để đổi tên, mô tả, công tắc tính năng hoặc tải lên **Logo**, **Favicon**, **Ảnh OpenGraph (`1200x630`)**.
+   - Sau đó `owner` hoặc `super_admin` có thể truy cập `/admin` → **Thương hiệu & SEO** để đổi tên, **2 dòng chữ thanh điều hướng** (`navbar_title` và `navbar_subtitle` kèm xem trước trực tiếp — để trống dòng 2 sẽ ẩn dòng phụ và căn giữa dòng 1 trên Navbar, Footer và `/docs/`), mô tả, công tắc tính năng hoặc tải lên **Logo**, **Favicon**, **Ảnh OpenGraph (`1200x630`)**.
    - Khi tải Favicon, backend tự động tạo đủ bộ `favicon.ico` (`16x16` + `32x32`), `favicon-32.png`, `apple-touch-icon.png` (`180x180`), `icon-192.png` và `icon-512.png`, phục vụ tại `/branding/*` và đồng bộ tức thời sang React UI, PDF đề thi, `/site.webmanifest` và `/docs/`.
 2. **Chế độ khóa cứng từ `.env.production` (`TYYOJ_ENV_LOCK_BRANDING=true`):**
    - Mọi lần khởi động đều áp dụng trực tiếp thông số từ `.env.production` và khóa quyền ghi thương hiệu qua giao diện `/admin` (`403 BRANDING_LOCKED_BY_ENV`).
