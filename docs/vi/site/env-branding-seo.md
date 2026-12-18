@@ -57,7 +57,16 @@ TYYOJ tập trung toàn bộ cấu hình tên miền, nhận diện thương hi�
 
 - **Tính năng (`true`/`false`):** `TYYOJ_FEATURE_REGISTRATION`, `TYYOJ_FEATURE_PVP`, `TYYOJ_FEATURE_CHAT`, `TYYOJ_FEATURE_CHECKIN`, `TYYOJ_FEATURE_LIVE_IDE`, `TYYOJ_FEATURE_PUBLIC_MEDIA`, `TYYOJ_FEATURE_DOCS`, `TYYOJ_FEATURE_LEADERBOARD`, `TYYOJ_FEATURE_BLOG`.
 - **Media, Chat, PvP & Điểm Danh:** `TYYOJ_MEDIA_VERIFIED_QUOTA_MB` (`50`), `TYYOJ_MEDIA_MAX_UPLOAD_MB` (`20`), `TYYOJ_CHAT_MAX_MESSAGE_LEN` (`4000`), `TYYOJ_CHAT_RATE_LIMIT_COUNT` (`5`), `TYYOJ_CHAT_RATE_LIMIT_WINDOW_SECS` (`5`), `TYYOJ_PVP_*`, `TYYOJ_CHECKIN_REWARDS_7D` (`10,15,20,25,30,40,60`).
-- **Bảo mật & Sao lưu:** `TYYOJ_PG_PASSWORD`, `TYYOJ_REDIS_PASSWORD`, `TYYOJ_JWT_SECRET`, `TYYOJ_BRIDGE_SECRET`, `TYYOJ_CAMO_KEY`, `TYYOJ_OWNER_*`, `TZ` (`Asia/Ho_Chi_Minh`), `TYYOJ_BACKUP_SCHEDULE_HOUR` (`3`), `TYYOJ_BACKUP_SCHEDULE_MINUTE` (`0`), `TYYOJ_BACKUP_RETENTION_DAYS` (`7`). Bản dựng sẵn luôn tự động dùng thẻ `:latest`.
+- **Bảo mật, Upload & Sao lưu:**
+  - `TYYOJ_PG_PASSWORD`, `TYYOJ_REDIS_PASSWORD`, `TYYOJ_JWT_SECRET`, `TYYOJ_BRIDGE_SECRET`, `TYYOJ_CAMO_KEY`, `TYYOJ_OWNER_*`, `TZ` (`Asia/Ho_Chi_Minh`), `TYYOJ_BACKUP_SCHEDULE_HOUR` (`3`), `TYYOJ_BACKUP_SCHEDULE_MINUTE` (`0`), `TYYOJ_BACKUP_RETENTION_DAYS` (`7`).
+  - **Tải tệp song song (Chunked Uploads):** `TYYOJ_UPLOAD_TMP_DIR` (`/tmp/tyyoj_uploads`), `TYYOJ_UPLOAD_MAX_CONCURRENCY` (`6`, giới hạn `1`–`8`), `TYYOJ_UPLOAD_SESSION_TTL_HOURS` (`6`, giới hạn `1`–`72`).
+
+---
+
+## 5. Hiệu Ứng Ngày Lễ & Âm Lịch Việt Nam Tích Hợp Sẵn
+
+- **Không gọi API ngoài:** `holidayDetector` tích hợp sẵn bộ chuyển đổi Dương lịch ↔ Âm lịch Việt Nam (`GMT+7`) cho 10 dịp lễ (`Tết Nguyên Đán`, `Tết Nguyên Tiêu`, `Tết Trung Thu`, `30/04–01/05`, `02/09`, `20/11`, `Tết Dương lịch`, `Valentine`, `Halloween`, `Giáng Sinh`).
+- **Tải lười (Lazy Canvas) & Xem thử trong `/settings`:** Lớp hiệu ứng Canvas chỉ được tải vào đúng ngày lễ hoặc khi người dùng chọn **Xem thử hiệu ứng** trong `/settings` → **Giao diện** (lưu qua `holiday_effects_enabled`, tự tạm dừng khi ẩn tab hoặc bật Giảm chuyển động). Bản dựng sẵn luôn tự động dùng thẻ `:latest`.
 
 ---
 

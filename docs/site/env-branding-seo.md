@@ -61,9 +61,18 @@ TYYOJ centralizes platform networking, visual branding, search engine optimizati
 
 ### Security Secrets & Backup Schedule
 
-- **Secrets:** `TYYOJ_PG_PASSWORD`, `TYYOJ_REDIS_PASSWORD`, `TYYOJ_JWT_SECRET`, `TYYOJ_BRIDGE_SECRET`, `TYYOJ_CAMO_KEY`, `TYYOJ_INTERNAL_BROADCAST_SECRET`, `IDE_RUNNER_SECRET`, `TYYOJ_CLOUDFLARED_ENCRYPTION_KEY`.
+- **Security Secrets & Backup:**
+  - `TYYOJ_PG_PASSWORD`, `TYYOJ_REDIS_PASSWORD`, `TYYOJ_JWT_SECRET`, `TYYOJ_BRIDGE_SECRET`, `TYYOJ_CAMO_KEY`, `TYYOJ_INTERNAL_BROADCAST_SECRET`, `IDE_RUNNER_SECRET`, `TYYOJ_CLOUDFLARED_ENCRYPTION_KEY`.
 - **Initial Owner:** `TYYOJ_OWNER_USERNAME`, `TYYOJ_OWNER_EMAIL`, `TYYOJ_OWNER_PASSWORD`.
-- **Operations & Backups:** `TZ` (`Asia/Ho_Chi_Minh`), `TYYOJ_BACKUP_SCHEDULE_HOUR` (`3`), `TYYOJ_BACKUP_SCHEDULE_MINUTE` (`0`), `TYYOJ_BACKUP_RETENTION_DAYS` (`7`), `TYYOJ_BACKUP_HOST_DIR`, `TYYOJ_ENABLE_AUTOSTART` (`true`). Prebuilt stacks track `:latest` GHCR images automatically.
+- **Chunked Uploads:** `TYYOJ_UPLOAD_TMP_DIR` (`/tmp/tyyoj_uploads`), `TYYOJ_UPLOAD_MAX_CONCURRENCY` (`6`, clamped `1`–`8`), `TYYOJ_UPLOAD_SESSION_TTL_HOURS` (`6`, clamped `1`–`72`).
+- **Operations & Backups:** `TZ` (`Asia/Ho_Chi_Minh`), `TYYOJ_BACKUP_SCHEDULE_HOUR` (`3`), `TYYOJ_BACKUP_SCHEDULE_MINUTE` (`0`), `TYYOJ_BACKUP_RETENTION_DAYS` (`7`), `TYYOJ_BACKUP_HOST_DIR`, `TYYOJ_ENABLE_AUTOSTART` (`true`).
+
+---
+
+## 5. Seasonal Holiday Effects & Built-In Lunar Calendar
+
+- **Zero External APIs:** `holidayDetector` embeds a self-contained Solar + Vietnamese Astronomical Lunar Calendar converter (`GMT+7`) supporting 10 holidays (`Tết Nguyên Đán`, `Tết Nguyên Tiêu`, `Tết Trung Thu`, `30/04–01/05`, `02/09`, `20/11`, `New Year`, `Valentine`, `Halloween`, `Christmas`).
+- **Lazy Canvas & User Control:** The Canvas particle layer is strictly lazy-loaded ONLY on active holiday dates or when previewed in `/settings` → **Appearance** (persisted via `holiday_effects_enabled` and paused automatically on hidden tabs or `prefers-reduced-motion`). Prebuilt stacks track `:latest` GHCR images automatically.
 
 ---
 

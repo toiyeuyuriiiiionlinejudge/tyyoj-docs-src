@@ -300,4 +300,25 @@ TYYOJ provides a real-time **1v1 Ranked PvP Arena** backed by a dedicated `pvp_p
   - `GET/PUT /api/v2/chat/privacy`, `GET/POST /api/v2/chat/blocks`, `DELETE /api/v2/chat/blocks/{user_id}`, `GET /api/v2/chat/presence`, `GET /api/v2/chat/users/search`
   - `GET /api/v2/admin/chat/overview`, `PUT /api/v2/admin/chat/settings`, `GET /api/v2/admin/chat/messages`, `GET/POST /api/v2/admin/chat/mutes`, `POST /api/v2/admin/chat/mutes/{id}/lift` (all audited in `admin_audit_logs`).
 
+---
+
+## 14. Official Contest Lock, Priority Contest Tracker, Bidirectional Compression & Parallel `pwrite` Uploads
+
+### 14.1 Official Contest Live Lock & Floating Contest Tracker
+
+- **Server-Side Official Lock (`contests.is_official = TRUE`)**:
+  - When a non-staff participant is inside an active **live** official contest window (`is_virtual = FALSE`, `left_at IS NULL`, `NOW() < ends_at`), requests targeting any other contest (`GET /api/v2/contest/{key}`, `POST .../register`, contest-scoped problem/submit routes) return `403 Forbidden` with `{ "error": "OFFICIAL_CONTEST_LOCK_ACTIVE", "official_contest": { id, key, name, ends_at } }`.
+  - Site staff (`owner`, `super_admin`, `admin`, `moderator`, `is_staff`, `is_superuser`), contest organizers/testers/curators, virtual participants, and standalone problem practice remain exempt.
+- **Single Priority Contest & Tracker API**:
+  - `PUT /api/v2/user/priority-contest` (`{ "contest_id": number | null }`): Pins at most 1 non-ended contest to `profiles.priority_contest_id`.
+  - `GET /api/v2/user/active-contests-tracker`: Returns tracked live/pinned contests sorted strictly as **Official Live > Priority > Soonest Ending** for the bottom-left collapsible `FloatingContestTracker`.
+
+### 14.2 HTTP Gzip Decompression, `ETag` `304 Not Modified` & Parallel `pwrite` Uploads
+
+- **Compression & Validation:** Axum mounts `RequestDecompressionLayer` alongside `CompressionLayer` (bounded by route `DefaultBodyLimit`) so large JSON submits decompress transparently while public catalogs (`/api/v2/problems`, `/api/v2/contests`, `/api/v2/blog`, `/api/v2/rankings`, `/api/v2/languages`) emit deterministic SHA-256 `ETag` headers and return `304 Not Modified` on `If-None-Match`.
+- **Parallel Resumable Chunked Upload (`upload_sessions`):**
+  - `POST /api/v2/uploads/sessions` (alias `/api/v2/uploads/init`) pre-allocates a `0600` `staged.bin` file and returns `max_concurrency` (`TYYOJ_UPLOAD_MAX_CONCURRENCY`, default `6`).
+  - `PUT /api/v2/uploads/sessions/{id}/chunks/{index}` accepts out-of-order parallel chunks with optional `X-Chunk-SHA256` (`422 CHUNK_CHECKSUM_MISMATCH` on mismatch), writes at exact offset `index * chunk_size` via `pwrite(2)` (`FileExt::write_all_at`), and updates `received_chunk_meta` atomically via PostgreSQL `jsonb ||`.
+  - `GET /api/v2/uploads/sessions/{id}` reports received chunks for resume; `POST .../finalize` verifies full-file SHA-256 via 1 MiB streaming (`422 FILE_CHECKSUM_MISMATCH` on mismatch); `DELETE /api/v2/uploads/sessions/{id}` cancels and removes staging artifacts.
+
 

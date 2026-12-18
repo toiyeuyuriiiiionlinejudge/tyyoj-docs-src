@@ -300,4 +300,25 @@ TYYOJ cung cấp **Đấu trường PvP xếp hạng 1v1** theo thời gian th�
   - `GET/PUT /api/v2/chat/privacy`, `GET/POST /api/v2/chat/blocks`, `DELETE /api/v2/chat/blocks/{user_id}`, `GET /api/v2/chat/presence`, `GET /api/v2/chat/users/search`
   - `GET /api/v2/admin/chat/overview`, `PUT /api/v2/admin/chat/settings`, `GET /api/v2/admin/chat/messages`, `GET/POST /api/v2/admin/chat/mutes`, `POST /api/v2/admin/chat/mutes/{id}/lift` (tất cả đều ghi `admin_audit_logs`).
 
+---
+
+## 14. Khóa Kỳ Thi Chính Thức, Theo Dõi Kỳ Thi Ưu Tiên, Nén Hai Chiều & Tải Tệp Song Song `pwrite`
+
+### 14.1 Khóa Kỳ Thi Chính Thức (`is_official`) & Trình Theo Dõi Kỳ Thi
+
+- **Khóa Kỳ Thi Chính Thức Phía Máy Chủ (`contests.is_official = TRUE`):**
+  - Khi thí sinh thường đang trong phiên thi **trực tiếp** chính thức (`is_virtual = FALSE`, `left_at IS NULL`, `NOW() < ends_at`), mọi yêu cầu truy cập hoặc nộp bài vào kỳ thi khác (`GET /api/v2/contest/{key}`, `POST .../register`, đề/nộp bài thuộc kỳ thi khác) sẽ trả về `403 Forbidden` kèm `{ "error": "OFFICIAL_CONTEST_LOCK_ACTIVE", "official_contest": { id, key, name, ends_at } }`.
+  - Quản trị viên/điều phối viên (`owner`, `super_admin`, `admin`, `moderator`, `is_staff`, `is_superuser`), ban tổ chức/tester kỳ thi, thi ảo (`is_virtual = TRUE`) và luyện tập bài lẻ không bị khóa.
+- **Kỳ Thi Ưu Tiên (Tối Đa 1) & API Theo Dõi:**
+  - `PUT /api/v2/user/priority-contest` (`{ "contest_id": number | null }`): Ghim tối đa 1 kỳ thi chưa kết thúc vào `profiles.priority_contest_id`.
+  - `GET /api/v2/user/active-contests-tracker`: Trả danh sách kỳ thi đang theo dõi theo thứ tự **Chính thức đang thi > Ưu tiên > Sắp kết thúc sớm nhất** cho thanh `FloatingContestTracker` góc dưới trái.
+
+### 14.2 Giải Nén Gzip Hai Chiều, `ETag` `304` & Tải Lên Song Song `pwrite`
+
+- **Nén hai chiều & `ETag`:** Axum tích hợp `RequestDecompressionLayer` cùng `CompressionLayer` (tuân thủ `DefaultBodyLimit`), còn các API công khai (`/api/v2/problems`, `/api/v2/contests`, `/api/v2/blog`, `/api/v2/rankings`, `/api/v2/languages`) phát sinh `ETag` SHA-256 và trả `304 Not Modified` khi khớp `If-None-Match`.
+- **Phiên tải tệp song song có khôi phục (`upload_sessions`):**
+  - `POST /api/v2/uploads/sessions` (bí danh `/api/v2/uploads/init`) cấp phát sẵn `staged.bin` (`0600`) và trả về `max_concurrency` (`TYYOJ_UPLOAD_MAX_CONCURRENCY`, mặc định `6`).
+  - `PUT /api/v2/uploads/sessions/{id}/chunks/{index}` nhận phân đoạn song song bất kể thứ tự, đối chiếu `X-Chunk-SHA256` (`422 CHUNK_CHECKSUM_MISMATCH`), ghi thẳng bằng `pwrite(2)` (`FileExt::write_all_at`) và cập nhật nguyên tử `received_chunk_meta` (`jsonb ||`).
+  - `GET /api/v2/uploads/sessions/{id}` hỗ trợ tiếp tục phần còn thiếu; `POST .../finalize` băm luồng 1 MiB kiểm tra toàn vẹn toàn tệp (`422 FILE_CHECKSUM_MISMATCH`); `DELETE .../sessions/{id}` hủy phiên và xóa tệp tạm.
+
 
